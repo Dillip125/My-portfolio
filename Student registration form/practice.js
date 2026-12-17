@@ -1,76 +1,61 @@
 
 const studentForm = document.getElementById("studentForm");
-
-const studentName = document.getElementById("name");
-const studentEmail = document.getElementById("email");
-
 const message = document.getElementById("message");
 const studentList = document.getElementById("studentList");
 
-let students = JSON.parse(localStorage.getItem("students")) || [];
+let students=JSON.parse(localStorage.getItem("students")) || []
 
-function displayStudents() {
 
-    studentList.innerHTML = "";
+studentForm.addEventListener("submit",function(event){
+    event.preventDefault()
 
-    students.forEach(function(student, index) {
+    let name=document.getElementById("name").value.trim()
+    let email=document.getElementById("email").value.trim()
 
-        const li = document.createElement("li");
+    let emailpattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-        li.textContent = student.name + " - " + student.email;
+    if(!name || !email){
+        message.textContent="All fields are required"
+        message.style.color="red"
+        return
+    }
+    if(!emailpattern.test(email)){
+        message.textContent="Enter a valid email!"
+        message.style.color="red"
+        return
+    }
 
-        const deleteBtn = document.createElement("button");
+    let student={
+        name:name,
+        email:email
+    }
+    students.push(student)
+    
+    localStorage.setItem("students",JSON.stringify(students))
+    message.textContent="student registration successful"
+    message.style.color="green"
 
-        deleteBtn.textContent = "Delete";
+    studentForm.reset()
+    displayStudent()
+})
+displayStudent()
 
-        deleteBtn.addEventListener("click", function() {
 
-            deleteStudent(index);
+function displayStudent(){
+    studentList.innerHTML=""
+    students.forEach((student,index) => {
+        let li=document.createElement("li")        
+        li.textContent=student.name+ " " +student.email
 
-        });
-
-        li.appendChild(deleteBtn);
-
-        studentList.appendChild(li);
-
+        let deleteBtn=document.createElement("button")
+        deleteBtn.textContent="Delete"
+        deleteBtn.addEventListener("click",function(){
+            students.splice(index,1)
+            localStorage.setItem("students",JSON.stringify(students))
+            displayStudent()
+            message.textContent="student registration deleted"
+        })
+        li.appendChild(deleteBtn)
+        studentList.appendChild(li)
     });
-
 }
-
-studentForm.addEventListener("submit", function(event) {
-
-    event.preventDefault();
-
-    const name = studentName.value.trim();
-    const email = studentEmail.value.trim();
-
-    const student = {
-        name: name,
-        email: email
-    };
-
-    students.push(student);
-
-    localStorage.setItem("students", JSON.stringify(students));
-
-    message.textContent = "Student registered successfully!";
-
-    studentForm.reset();
-
-    displayStudents();
-
-});
-
-function deleteStudent(index) {
-
-    students.splice(index, 1);
-
-    localStorage.setItem("students", JSON.stringify(students));
-
-    displayStudents();
-
-    message.textContent = "Student deleted successfully!";
-
-}
-
-displayStudents();
